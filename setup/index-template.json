@@ -1,0 +1,21 @@
+{
+  "index_patterns": ["logs-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp":   { "type": "date" },
+        "level":        { "type": "keyword" },
+        "message":      { "type": "text" },
+        "traceId":      { "type": "keyword" },
+        "app":          { "type": "keyword" },
+        "env":          { "type": "keyword" },
+        "logger_name":  { "type": "keyword" },
+        "thread_name":  { "type": "keyword" }
+      }
+    }
+  }
+}

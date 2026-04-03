@@ -1,0 +1,22 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /app/logs/*.log
+    json.keys_under_root: true      # treat JSON fields as top-level
+    json.add_error_key: true
+    json.message_key: message
+
+processors:
+  - drop_fields:
+      fields: ["agent", "ecs", "input", "host", "log"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "logs-%{+yyyy.MM.dd}"     # daily index rotation
+
+setup.ilm.enabled: false
+setup.template.name: "logs"
+setup.template.pattern: "logs-*"
+setup.template.enabled: true
