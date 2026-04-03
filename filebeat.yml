@@ -3,20 +3,24 @@ filebeat.inputs:
     enabled: true
     paths:
       - /app/logs/*.log
-    json.keys_under_root: true      # treat JSON fields as top-level
+    json.keys_under_root: true
     json.add_error_key: true
     json.message_key: message
+    json.overwrite_keys: true
 
 processors:
   - drop_fields:
       fields: ["agent", "ecs", "input", "host", "log"]
       ignore_missing: true
 
-output.elasticsearch:
-  hosts: ["http://elasticsearch:9200"]
-  index: "logs-%{+yyyy.MM.dd}"     # daily index rotation
+# Now ships to Kafka instead of directly to ES
+output.kafka:
+  hosts: ["kafka:9092"]
+  topic: "app-logs"
+  partition.round_robin:
+    reachable_only: false
+  required_acks: 1
+  codec.json:
+    pretty: false
 
 setup.ilm.enabled: false
-setup.template.name: "logs"
-setup.template.pattern: "logs-*"
-setup.template.enabled: true
