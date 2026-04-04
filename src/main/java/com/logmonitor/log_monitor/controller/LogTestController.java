@@ -1,6 +1,7 @@
 package com.logmonitor.log_monitor.controller;
 
 import org.slf4j.MDC;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,9 +27,11 @@ public class LogTestController {
     }
 
     @GetMapping("/error")
-    public String error() {
+    public ResponseEntity<String> error() {
+        String traceId = MDC.get("traceId");
         log.error("Critical error occurred",
-            new RuntimeException("something broke badly"));
-        return "Error logged! traceId: " + MDC.get("traceId");
+                new RuntimeException("something broke badly"));
+        return ResponseEntity.status(500)
+                .body("Error logged! traceId: " + traceId);
     }
 }

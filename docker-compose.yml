@@ -14,6 +14,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+    mem_limit: 512m
     networks:
       - log-net
 
@@ -23,6 +24,7 @@ services:
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
+    mem_limit: 256m
     networks:
       - log-net
 
@@ -42,11 +44,13 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_JVM_PERFORMANCE_OPTS: "-XX:+UseG1GC -XX:MaxGCPauseMillis=20 -Xms256m -Xmx256m"
     healthcheck:
       test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list"]
       interval: 10s
       timeout: 5s
       retries: 10
+    mem_limit: 512m
     networks:
       - log-net
 
@@ -56,7 +60,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m    # reduced from 512m
     ports:
       - "9200:9200"
     volumes:
@@ -66,6 +70,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    mem_limit: 512m
     networks:
       - log-net
 
@@ -76,9 +81,11 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - NODE_OPTIONS=--max-old-space-size=256
     depends_on:
       elasticsearch:
         condition: service_healthy
+    mem_limit: 512m
     networks:
       - log-net
 
@@ -94,11 +101,41 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+    mem_limit: 128m
+    networks:
+      - log-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - app
+    mem_limit: 256m
+    networks:
+      - log-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    mem_limit: 256m
     networks:
       - log-net
 
 volumes:
   es-data:
+  grafana-data:
 
 networks:
   log-net:

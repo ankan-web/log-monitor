@@ -22,7 +22,6 @@
 
     <!-- ROOT LOGGER: Send all INFO+ logs to both appenders -->
     <root level="INFO">
-        <appender-ref ref="JSON_CONSOLE"/>
         <appender-ref ref="JSON_FILE"/>
     </root>
 
