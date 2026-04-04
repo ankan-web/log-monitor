@@ -32,6 +32,9 @@ Spring Kafka Consumer ──► Elasticsearch (full-text search + storage)
 ## DASHBOARD
 ![alt text](Dashboard.png)
 
+## GRAFANA DASHBOARD
+![alt text](/Docs/Grafana.png)
+
 ## Tech Stack
 
 | Layer | Technology | Purpose |
