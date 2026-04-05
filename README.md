@@ -33,7 +33,7 @@ Spring Kafka Consumer ──► Elasticsearch (full-text search + storage)
 ![alt text](Dashboard.png)
 
 ## GRAFANA DASHBOARD
-![alt text](/Docs/Grafana.png)
+![alt text](Docs/Grafana.png)
 
 ## Tech Stack
 
